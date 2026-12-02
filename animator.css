@@ -1,0 +1,770 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the waveform input and examples. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+@media (max-width: 700px) {
+  .code-col { min-width: 240px; }
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.input-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+.input-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+.input-mode-tab {
+  padding: 7px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #1a1a3e;
+  color: #b8a888;
+  font: inherit;
+  cursor: pointer;
+}
+.input-mode-tab:hover { background: #2a2a4a; color: #e8d8b0; }
+.input-mode-tab.selected {
+  border-color: #89ddff;
+  background: #252545;
+  color: #e8d8b0;
+}
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Freehand waveform input. */
+.draw-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  background: #0f0f1e;
+}
+.draw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.draw-instructions {
+  padding: 0 14px;
+  color: #b8a888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.draw-surface-wrap {
+  align-self: center;
+  width: min(calc(100% - 28px), 56vh);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+.draw-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  cursor: crosshair;
+  touch-action: none;
+}
+.draw-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px 12px;
+  color: #6a7a8a;
+  font-size: 11px;
+}
+.draw-clear-btn {
+  padding: 6px 12px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  font: inherit;
+  cursor: pointer;
+}
+.draw-clear-btn:hover { background: #3a3a5e; }
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Example selector below the waveform input panel. */
+.examples-control {
+  flex-shrink: 0;
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid #3a3a5e;
+  background: #1a1a3e;
+  color: #b8a888;
+}
+.examples-row {
+  display: flex;
+  gap: 6px;
+}
+.examples-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font: inherit;
+}
+
+.examples-btn {
+  padding: 6px 12px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  font: inherit;
+  cursor: pointer;
+}
+.examples-btn:hover { background: #3a3a5e; }
+.examples-btn:disabled { opacity: 0.5; cursor: default; }
+.examples-btn.primary { border-color: #89ddff; color: #e8d8b0; }
+.examples-btn.danger { border-color: #a8424a; background: #5a2530; color: #ffe2e2; }
+.examples-btn.danger:hover { background: #74303d; }
+.delete-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: #ffe2e2;
+  font-size: 12px;
+}
+.delete-confirm span {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+
+/* The new-drawing dialog, centred over the whole app. */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #000a;
+}
+.dialog {
+  display: grid;
+  gap: 10px;
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  box-shadow: 0 8px 32px #000a;
+}
+.dialog h2 {
+  color: #e8d8b0;
+  font-family: Georgia, serif;
+  font-size: 16px;
+}
+.dialog input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font: inherit;
+}
+.dialog-kinds {
+  display: grid;
+  gap: 8px;
+  border: none;
+}
+.dialog-kinds legend { margin-bottom: 6px; }
+.dialog-kind {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  color: #b8a888;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dialog-kind:has(input:checked) { border-color: #89ddff; }
+.dialog-kind input { accent-color: #89ddff; }
+.dialog-kind strong { color: #e8d8b0; font-size: 14px; }
+.dialog-error { color: #ff9a9f; font-size: 12px; }
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+.output-tabs {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #0f0f1eee;
+  transform: translateX(-50%);
+}
+.output-tabs .input-mode-tab { min-width: 100px; }
+.output-hidden { display: none !important; }
+.output-visible { display: flex; }
+
+.spectrum-view {
+  width: min(900px, calc(100% - 48px));
+  height: min(660px, calc(100% - 44px));
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 48px 12px 8px;
+  overflow-y: auto;
+  color: #d4c5a0;
+}
+.spectrum-view > * { flex-shrink: 0; }
+.spectrum-view h2 {
+  color: #e8d8b0;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+.spectrum-mode-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.spectrum-explanation {
+  min-height: 0;
+  color: #9a9a9a;
+  font-size: 12px;
+  text-align: center;
+}
+.spectrum-interval {
+  color: #89ddff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.interval-description {
+  grid-column: 1 / -1;
+  color: #8a8aca;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Overlay matching the square canvas, so the axis lines up with the wave. */
+.time-axis-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.time-axis {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: 1px solid #8a8aca;
+  color: #8a8aca;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.amplitude-axis {
+  position: absolute;
+  top: 10%;
+  width: 1px;
+  height: 80%;
+  border-left: 1px solid #8a8aca;
+  color: #8a8aca;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.amplitude-tick {
+  position: absolute;
+  left: 5px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a0a14cc;
+  transform: translateY(-50%);
+}
+.amplitude-tick::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 5px;
+  border-top: 1px solid #8a8aca;
+}
+.amplitude-title {
+  position: absolute;
+  top: 50%;
+  left: -28px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a0a14cc;
+  color: #8a8aca;
+  font-size: 11px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  transform: translateY(-50%) rotate(180deg);
+}
+.time-tick {
+  position: absolute;
+  top: 7px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a0a14cc;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.time-tick::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  height: 8px;
+  border-left: 1px solid #8a8aca;
+}
+.time-axis-title {
+  position: absolute;
+  top: 24px;
+  left: 100%;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #0a0a14cc;
+  transform: translateX(-100%);
+  font-family: system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.sample-control {
+  display: grid;
+  grid-template-columns: max-content minmax(60px, 200px) max-content;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: #b8a888;
+  font-size: 12px;
+}
+.sample-control input {
+  width: 100%;
+  accent-color: #89ddff;
+}
+.sample-count-value {
+  min-width: 38px;
+  color: #d4c5a0;
+  font-family: ui-monospace, monospace;
+  text-align: right;
+}
+.spectrum-chart-wrap {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-rows: auto minmax(120px, 1fr) 18px auto auto;
+  flex: 1 0 auto;
+}
+.spectrum-y-title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-bottom: 3px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+.spectrum-y-axis {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 8px 0 0;
+  color: #b8a888;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  text-align: right;
+}
+.spectrum-plot {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  border-left: 1px solid #6a6a8a;
+  border-bottom: 1px solid #6a6a8a;
+  background: #101020;
+}
+.spectrum-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #3a3a5e;
+  pointer-events: none;
+}
+.spectrum-grid-top { top: 0; }
+.spectrum-grid-middle { top: 50%; }
+.spectrum-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 0 1px;
+}
+/* Each bar is a full-height hover target; --h is how much of it is filled. */
+.spectrum-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  background-image: linear-gradient(
+    to top,
+    var(--bar-color, #89ddffd1) var(--h),
+    transparent var(--h)
+  );
+}
+.spectrum-bar.selected {
+  --bar-color: #e8d8b0;
+  background-color: #ffffff14;
+}
+.spectrum-bar:hover {
+  --bar-color: #e8d8b0;
+  background-color: #ffffff1f;
+}
+.spectrum-bars::after,
+.spectrum-bar:hover::after {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #1a1a2ef2;
+  color: #e8d8b0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.spectrum-bars::after {
+  content: "Hover over a bar to read its values";
+  color: #8a8aca;
+}
+.spectrum-bars:hover::after { content: none; }
+.spectrum-bar:hover::after { content: attr(data-label); }
+.spectrum-x-labels {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  justify-content: space-between;
+  color: #b8a888;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.spectrum-x-title {
+  grid-column: 2;
+  color: #d4c5a0;
+  font-size: 12px;
+  text-align: center;
+}
+.spectrum-note {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+/* The arithmetic behind the bar the pointer last touched. */
+/* The minimum height keeps the chart from jumping on the first hover. */
+.spectrum-calculation {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 160px;
+  padding: 8px 12px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #101020;
+  font-size: 12px;
+}
+.calculation-title { color: #e8d8b0; font-weight: 600; }
+.calculation-hint { color: #8a8aca; text-align: center; }
+.calculation-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+}
+.calculation-label { color: #b8a888; }
+.calculation-expression {
+  color: #d4c5a0;
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.calculation-note { color: #9a9a9a; font-size: 11px; }
+.spectrum-explanation strong { color: #e8d8b0; }
+.spectrum-note { color: #6a7a8a; font-size: 11px; }
+.spectrum-error {
+  padding: 14px;
+  border: 1px solid #a8424a;
+  border-radius: 6px;
+  background: #351c28;
+  color: #ffe2e2;
+  text-align: center;
+}
+
+/* Shape slider control overlaid at the bottom of the animation pane. */
+.sliders-control {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: min(440px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #1a1a2eee;
+  color: #d4c5a0;
+  box-shadow: 0 4px 16px #0008;
+  transform: translateX(-50%);
+}
+.sliders-control label {
+  white-space: nowrap;
+}
+.sliders-control input {
+  width: 100%;
+  accent-color: #89ddff;
+}
+
+.toggle-sliders {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+@container (max-width: 480px) {
+  .sliders-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sample-control {
+    grid-template-columns: max-content minmax(50px, 1fr) max-content;
+    gap: 6px;
+  }
+}
+
+/* Persistent error notice over the animation area. */
+.error-message {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 12px 16px;
+  border: 1px solid #a8424a;
+  border-left: 4px solid #e06c75;
+  border-radius: 6px;
+  background: #351c28;
+  color: #ffe2e2;
+  box-shadow: 0 4px 16px #0008;
+}
+.error-message strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #ff9a9f;
+  font-size: 14px;
+}
+.error-detail {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-input {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
